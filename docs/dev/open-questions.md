@@ -25,3 +25,23 @@ Decisions we have not taken yet. Each entry records what we know, so the discuss
 2. Cross-package links: keep relative links and accept dangling ones in tarballs, or add a build step rewriting them to site URLs?
 3. Should the `marmotte` CLI add a pointer to `node_modules/@mrmt/*/docs` in a project's `AGENTS.md` / `CLAUDE.md` when you scaffold or `setup` it?
 4. Versioning: docs in the tarball always match the installed version, which the website can't promise.
+
+## Python packages
+
+**Status:** planned, not started. Do it with the first Python package, not before.
+
+**Decided.** uv, not pixi: we publish pure-Python packages to PyPI, which uv covers end to end (workspaces, lockfile, `uv build`, `uv publish`, `uv version`). Switch to pixi only if a package needs conda-only dependencies (CUDA, GDAL, compilers).
+
+**What blocks today, and the fix.**
+
+| What                                      | Today                                                                           | Fix                                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Docs discovery (`@mrmt/docs`)             | `workspaceDocs()` finds packages through `@manypkg/get-packages`: npm/pnpm only | also read `[tool.uv.workspace]` members from `pyproject.toml`, and the package name from `pyproject.toml`                   |
+| Tasks (`vp run build/test`, cache, order) | `vp` only sees pnpm packages                                                    | a private `package.json` per Python package whose scripts call `uv build` / `uv run pytest`, so `vp` orders and caches them |
+| Releases                                  | changesets versions `package.json` only                                         | the `version` step copies the version into `pyproject.toml` (`uv version <v>`); `release` adds `uv publish`                 |
+
+**Also.**
+
+- Naming: PyPI has no scopes. Distribution `mrmt-<name>`, import path `mrmt.<name>` (namespace package), mirroring `@mrmt/<name>`.
+- Lint and format: `vp check` covers JS/TS only; add a `*.py` → `ruff` entry to `staged`.
+- Layout: keep `packages/<name>` flat whatever the language; the manifest (`package.json` / `pyproject.toml`) tells them apart. List uv members explicitly: uv likely rejects a glob matching folders without a `pyproject.toml` (to check).
