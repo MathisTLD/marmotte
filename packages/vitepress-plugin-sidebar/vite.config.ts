@@ -5,7 +5,7 @@ export default defineConfig(
   packageConfig(import.meta.dirname, {
     test: true,
     pack: {
-      entry: { sidebar: "src/sidebar.ts", workspace: "src/workspace.ts" },
+      entry: { sidebar: "src/sidebar.ts" },
       copy: [{ from: "src/indent.css", to: "dist" }],
     },
   }),

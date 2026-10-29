@@ -4,10 +4,13 @@
 import { existsSync, readdirSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { getPackages } from "@manypkg/get-packages";
-import { generateSidebar } from "vitepress-sidebar";
-import type { VitePressSidebarOptions } from "vitepress-sidebar/types";
+import {
+  generateSidebar,
+  restartOnPageChanges,
+  type RestartOptions,
+  type VitePressSidebarOptions,
+} from "@mrmt/vitepress-plugin-sidebar";
 import type { DefaultTheme, UserConfig } from "vitepress";
-import { restartOnPageChanges, type RestartOptions } from "./watch";
 
 export interface WorkspaceDocsOptions {
   /** Monorepo root. Defaults to the workspace root found from `process.cwd()`. */

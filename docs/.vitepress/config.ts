@@ -1,5 +1,5 @@
 import { defineConfig } from "vitepress";
-import { workspaceDocs } from "@mrmt/vitepress-plugin-sidebar/workspace";
+import { workspaceDocs } from "@mrmt/docs";
 import pkg from "../../packages/cli/package.json";
 
 export default async () => {

@@ -11,7 +11,8 @@ The contributor documentation lives in the docs, not here. Read these before cha
 - [docs/dev/build-system.md](./docs/dev/build-system.md): Vite+ tasks, the opt-in API reference, private/inlined packages, releases
 - [docs/dev/recipes.md](./docs/dev/recipes.md): add an entry point, a package, a plugin
 - [docs/dev/testing.md](./docs/dev/testing.md): unit and scaffold integration tests
-- [docs/dev/documentation/index.md](./docs/dev/documentation/index.md): how docs are organised and linked
+- [packages/docs/docs/conventions.md](./packages/docs/docs/conventions.md): the docs conventions (layout, links, code in the docs, public vs `dev/`)
+- [docs/dev/documentation/index.md](./docs/dev/documentation/index.md): how this repository applies them
 
 Each package also keeps its own docs next to its code: `packages/<pkg>/docs/` (handwritten pages; `@mrmt/vite` and `@mrmt/vite-ui` also get a generated, gitignored `api/` reference from their build). Follow relative links between the `.md` files; they work without the built site.
 

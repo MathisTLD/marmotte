@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "@mrmt/docs": "workspace:^",
     "@mrmt/unplugin-typedoc": "workspace:^",
     "@mrmt/vitepress-plugin-sidebar": "workspace:^",
     "@types/node": "*",

@@ -16,7 +16,7 @@ A docs folder that contains a `.vitepress/` folder. Its pages are **not** merged
 
 Every page belongs to exactly one site: the root site, or the sub-site whose folder holds it. Each site declares where it is deployed (`url`). Because everything lives in one repository, the map is computed from the files: nothing is fetched.
 
-Authors keep writing relative `.md` links ([Links](./index.md#links-relative-file-links-only)). The site being built (S) resolves each one:
+Authors keep writing relative `.md` links ([Links](../conventions.md#links)). The site being built (S) resolves each one:
 
 | The target page belongs to…      | The link in S's build                                 |
 | -------------------------------- | ----------------------------------------------------- |

@@ -19,7 +19,7 @@ export async function writeDefaultFiles(ctx: Context, force = false) {
     resolve(vitePressDir, "config.ts"),
     workspace
       ? `import { defineConfig } from "vitepress";
-import { workspaceDocs } from "@mrmt/vitepress-plugin-sidebar/workspace";
+import { workspaceDocs } from "@mrmt/docs";
 
 export default async () => {
   // pages are read in place from \`<package>/docs/\` of every workspace package

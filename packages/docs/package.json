@@ -1,0 +1,42 @@
+{
+  "name": "@mrmt/docs",
+  "version": "0.6.1",
+  "description": "Docs next to code: one VitePress site for a monorepo, and the conventions it enforces",
+  "license": "ISC",
+  "author": "MathisTLD",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MathisTLD/marmotte.git",
+    "directory": "packages/docs"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@manypkg/get-packages": "^3.1.0",
+    "@mrmt/vitepress-plugin-sidebar": "workspace:^"
+  },
+  "devDependencies": {
+    "@mrmt/tsconfig": "workspace:^",
+    "@mrmt/vitest": "workspace:^",
+    "vite": "*",
+    "vitepress": "^2.0.0-alpha.16",
+    "vitest": "*"
+  },
+  "peerDependencies": {
+    "vite": "^7.0.0 || ^8.0.0",
+    "vitepress": "^2.0.0-alpha.16"
+  }
+}

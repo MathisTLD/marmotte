@@ -11,7 +11,7 @@ export type Options = {
   serve?: string | false;
   /**
    * Monorepo mode: scaffold a site assembling the docs of every workspace package
-   * (`packages/<pkg>/docs/**`) with `workspaceDocs()` from `@mrmt/vitepress-plugin-sidebar/workspace`,
+   * (`packages/<pkg>/docs/**`) with `workspaceDocs()` from `@mrmt/docs`,
    * instead of a single-package site. Use it in the monorepo root's `vite.config.ts`.
    * Options of `workspaceDocs()` are edited in the generated `docs/.vitepress/config.ts`.
    *

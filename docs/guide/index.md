@@ -14,6 +14,7 @@ Marmotte is a set of packages. Install only what you need:
 npm install --save-dev @mrmt/vite          # library build plugins (Lib, Docs, dts)
 npm install --save-dev @mrmt/unplugin-typedoc   # TypeDoc API reference plugin
 npm install --save-dev @mrmt/vitepress-plugin-sidebar   # VitePress sidebar plugin
+npm install --save-dev @mrmt/docs        # one docs site for a monorepo, docs conventions
 npm install --save-dev @mrmt/vite-ui       # Vue + Vuetify apps and libraries
 npm install --save-dev @mrmt/vitest        # test helpers
 npm install --save-dev @mrmt/tsconfig      # shared tsconfig bases
@@ -37,6 +38,7 @@ Peer dependencies depend on which packages you use:
 | `@mrmt/vite/docs`                | Embed VitePress docs in your dev server |
 | `@mrmt/unplugin-typedoc`         | Auto-generate API reference from JSDoc  |
 | `@mrmt/vitepress-plugin-sidebar` | Auto-generate VitePress sidebar         |
+| `@mrmt/docs`                     | One docs site for a monorepo            |
 | `@mrmt/vitest`                   | Helpers for tests                       |
 
 ## Concepts

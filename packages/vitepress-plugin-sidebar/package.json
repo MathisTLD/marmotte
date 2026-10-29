@@ -19,10 +19,6 @@
       "types": "./dist/sidebar.d.ts",
       "import": "./dist/sidebar.js"
     },
-    "./workspace": {
-      "types": "./dist/workspace.d.ts",
-      "import": "./dist/workspace.js"
-    },
     "./indent.css": "./dist/indent.css",
     "./package.json": "./package.json"
   },
@@ -30,7 +26,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@manypkg/get-packages": "^3.1.0",
     "qsu": "~1.21.0",
     "vitepress-sidebar": "^1.39.0"
   },

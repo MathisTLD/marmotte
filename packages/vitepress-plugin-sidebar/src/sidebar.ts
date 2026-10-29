@@ -10,6 +10,8 @@ import { withDefaults, type WithNoDefaults } from "@mrmt/utils/merge";
 import { restartOnPageChanges, type RestartOptions } from "./watch";
 
 export * from "vitepress-sidebar";
+export type { VitePressSidebarOptions };
+export { restartOnPageChanges, type RestartOptions };
 
 type SidebarOptions = WithNoDefaults<VitePressSidebarOptions>;
 

@@ -32,9 +32,7 @@ describe("writeDefaultFiles", () => {
   test("monorepo mode: workspaceDocs config and no API reference link", async () => {
     await scaffold({ workspace: true }, { description: "A monorepo" });
     const config = await read("docs/.vitepress/config.ts");
-    expect(config).toContain(
-      'import { workspaceDocs } from "@mrmt/vitepress-plugin-sidebar/workspace";',
-    );
+    expect(config).toContain('import { workspaceDocs } from "@mrmt/docs";');
     expect(config).toContain("await workspaceDocs()");
     expect(config).toContain("...workspace.themeConfig");
     expect(config).not.toContain("Sidebar()");
