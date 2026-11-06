@@ -1,7 +1,7 @@
 {
   "name": "marmotte",
   "version": "0.6.1",
-  "description": "An extensible development toolkit for TypeScript based projects",
+  "description": "Developer toolbox: project tooling, docs and agent setups",
   "homepage": "https://github.com/MathisTLD/marmotte#readme",
   "bugs": {
     "url": "https://github.com/MathisTLD/marmotte/issues"

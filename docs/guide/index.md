@@ -4,7 +4,7 @@ title: Getting Started
 
 # Getting Started
 
-Marmotte is an extensible development toolkit for TypeScript projects. It provides composable [Vite](https://vitejs.dev) plugins that handle the boring parts of project setup — bundling, type declarations, documentation, and testing — so you can focus on your actual code.
+Marmotte is a developer toolbox: project tooling, docs and agent setups. For TypeScript projects, it provides composable [Vite](https://vitejs.dev) plugins that handle the boring parts of project setup — bundling, type declarations, documentation, and testing — so you can focus on your actual code.
 
 ## Installation
 

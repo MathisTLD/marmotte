@@ -6,7 +6,7 @@ title: Contributing
 
 This section is for people **and AI agents** working on marmotte itself. Using marmotte in your own project? See the [guides](../guide/index.md) instead.
 
-Marmotte is an extensible development toolkit for TypeScript projects, organised as a **pnpm-workspace monorepo** driven by the Vite+ toolchain (`vp`). It is also the home of the author's day-to-day tooling (AI tools, setups documented on this site).
+Marmotte is a developer toolbox (project tooling, docs and agent setups), organised as a **pnpm-workspace monorepo** driven by the Vite+ toolchain (`vp`). It is also the home of the author's day-to-day tooling (AI tools, setups documented on this site).
 
 ## Start here
 

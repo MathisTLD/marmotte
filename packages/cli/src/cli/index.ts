@@ -5,7 +5,7 @@ import { runSetup } from "./setup.js";
 
 const program = new Command()
   .name("marmotte")
-  .description("Extensible development toolkit for TypeScript projects")
+  .description("Developer toolbox: project tooling, docs and agent setups")
   .version(import.meta.env.VITE_PACKAGE_VERSION);
 
 program

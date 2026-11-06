@@ -1,6 +1,6 @@
 # marmotte
 
-An extensible development toolkit for TypeScript projects — composable Vite plugins for library bundling, Vue/Vuetify UI, VitePress docs, TypeDoc API generation, and Vitest utilities.
+Developer toolbox: project tooling, docs and agent setups. For TypeScript projects today: composable Vite plugins for library bundling, Vue/Vuetify UI, VitePress docs, TypeDoc API generation, and Vitest utilities.
 
 **[Documentation →](https://marmotte.mtld.net/)**
 

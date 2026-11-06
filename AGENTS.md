@@ -1,6 +1,6 @@
 # Marmotte: AI assistant guide
 
-Marmotte is an extensible development toolkit for TypeScript projects: Vite plugins (library bundling, Vue/Vuetify UI, VitePress docs, TypeDoc API), Vitest helpers, shared tsconfigs and a CLI + MCP server. It is a **pnpm-workspace monorepo** on the **Vite+** toolchain (`vp`), and the home of the author's day-to-day tooling (AI tools, documented setups).
+Marmotte is a developer toolbox: project tooling, docs and agent setups. For TypeScript projects today: Vite plugins (library bundling, Vue/Vuetify UI, VitePress docs, TypeDoc API), Vitest helpers, shared tsconfigs and a CLI + MCP server. It is a **pnpm-workspace monorepo** on the **Vite+** toolchain (`vp`), and the home of the author's day-to-day tooling (AI tools, documented setups).
 
 ## Where things are documented
 

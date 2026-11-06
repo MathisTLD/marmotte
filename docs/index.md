@@ -8,8 +8,8 @@ layout: home
 
 hero:
   name: "marmotte"
-  text: "TypeScript dev toolkit"
-  tagline: "Composable Vite plugins for libraries, Vue apps, docs, and testing — zero boilerplate."
+  text: "Developer toolbox"
+  tagline: "Project tooling, docs and agent setups."
   actions:
     - theme: brand
       text: Get Started
