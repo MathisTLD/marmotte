@@ -19,6 +19,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./providers/node": {
+      "types": "./dist/providers/node.d.ts",
+      "import": "./dist/providers/node.js"
+    },
+    "./providers/uv": {
+      "types": "./dist/providers/uv.d.ts",
+      "import": "./dist/providers/uv.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

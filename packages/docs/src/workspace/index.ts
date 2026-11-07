@@ -1,9 +1,8 @@
 // VitePress config for monorepos where each package keeps its docs next to its code
 // (`packages/<pkg>/docs/**`) and one site aggregates them. Pages are read in place (no copy),
-// served under `/<package dir name>/`.
-import { existsSync, readdirSync } from "node:fs";
+// served under `/<package dir name>/`. Discovers npm, pnpm and uv (Python) packages.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { getPackages } from "@manypkg/get-packages";
 import {
   generateSidebar,
   restartOnPageChanges,
@@ -11,6 +10,9 @@ import {
   type VitePressSidebarOptions,
 } from "@mrmt/vitepress-plugin-sidebar";
 import type { DefaultTheme, UserConfig } from "vitepress";
+import { nodeProvider, uvProvider } from "./providers/index.js";
+import type { DocsPackage, ResolvedPackage, WorkspaceProvider } from "./providers/index.js";
+import { hasMarkdown, firstPage, posix } from "./providers/index.js";
 
 export interface WorkspaceDocsOptions {
   /** Monorepo root. Defaults to the workspace root found from `process.cwd()`. */
@@ -31,52 +33,13 @@ export interface WorkspaceDocsOptions {
    * @default true
    */
   restart?: boolean | RestartOptions;
+  /** Providers to use. Defaults to `[nodeProvider, uvProvider]`. Pass `[]` for no providers. */
+  providers?: WorkspaceProvider[];
 }
 
 type MarkdownConfig = NonNullable<NonNullable<UserConfig["markdown"]>["config"]>;
 
-interface DocsPackage {
-  /** URL segment and directory name, e.g. `vite-ui` */
-  slug: string;
-  /** package.json name, e.g. `@mrmt/vite-ui` */
-  name: string;
-  /** directory relative to the root, posix separators */
-  dir: string;
-  /** first page of the package docs, as a site URL */
-  link: string;
-}
-
-const posix = (path: string) => path.split(sep).join("/");
-
-function hasMarkdown(dir: string): boolean {
-  if (!existsSync(dir)) return false;
-  return readdirSync(dir, { withFileTypes: true }).some((entry) =>
-    entry.isDirectory()
-      ? entry.name !== "node_modules" && hasMarkdown(join(dir, entry.name))
-      : entry.name.endsWith(".md"),
-  );
-}
-
-/** `index.md` if there is one, else the first markdown file found (sorted) */
-function firstPage(docs: string): string {
-  if (existsSync(join(docs, "index.md"))) return "";
-  const walk = (dir: string, prefix: string): string | undefined => {
-    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
-      a.name.localeCompare(b.name),
-    )) {
-      if (entry.isDirectory()) {
-        const found = walk(join(dir, entry.name), `${prefix}${entry.name}/`);
-        if (found !== undefined) return found;
-      } else if (entry.name.endsWith(".md")) {
-        return `${prefix}${entry.name === "index.md" ? "" : entry.name.slice(0, -3)}`;
-      }
-    }
-  };
-  return walk(docs, "") ?? "";
-}
-
-/**
- * `srcExclude` can't express "everything but these folders" (negated globs don't work), so
+/** `srcExclude` can't express "everything but these folders" (negated globs don't work), so
  * list what to leave out: for the root and for every workspace package, all entries but the
  * docs folders (READMEs, changelogs, sources, ...).
  */
@@ -102,9 +65,9 @@ function excludes(root: string, shell: string, packageDirs: string[], docsDir: s
 }
 
 /**
- * VitePress config pieces for a monorepo whose packages keep their docs next to their code.
+ * VitePress config pieces for a monorepo whose packages keep their docs next to its code.
  *
- * - every workspace package (npm and pnpm workspaces, via `@manypkg/get-packages`) with markdown
+ * - every workspace package (npm, pnpm and uv workspaces) with markdown
  *   in its `docs/` folder is served at `/<package dir name>/`
  * - the shell folder (default `docs/`) is served at `/`
  * - relative links between `.md` files work on disk **and** on the site, so people and agents can
@@ -121,22 +84,33 @@ function excludes(root: string, shell: string, packageDirs: string[], docsDir: s
  * yourself, merge with the returned values by hand.
  */
 export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
-  const { shell = "docs", docsDir = "docs", navText = "Packages", order = [] } = options;
-  const { rootDir, packages } = await getPackages(options.root ?? process.cwd());
-  const root = resolve(options.root ?? rootDir);
+  const {
+    shell = "docs",
+    docsDir = "docs",
+    navText = "Packages",
+    order = [],
+    providers = [nodeProvider, uvProvider],
+  } = options;
+  const root = resolve(options.root ?? process.cwd());
 
-  const docsPackages: DocsPackage[] = packages
-    .map((pkg) => ({ pkg, dir: posix(relative(root, pkg.dir)) }))
-    .filter(({ pkg }) => hasMarkdown(join(pkg.dir, docsDir)))
-    .map(({ pkg, dir }) => {
-      const slug = basename(dir);
-      const page = firstPage(join(pkg.dir, docsDir));
-      return { slug, name: pkg.packageJson.name, dir, link: `/${slug}/${page}` };
-    })
-    .sort((a, b) => {
-      const rank = (slug: string) => (order.includes(slug) ? order.indexOf(slug) : order.length);
-      return rank(a.slug) - rank(b.slug) || a.slug.localeCompare(b.slug);
-    });
+  // discover packages from all providers
+  const allPackages = (await Promise.all(providers.map((p) => p.discoverAll(root)))).flat();
+  const docsPackages = (await Promise.all(providers.map((p) => p.findDocs(root, docsDir)))).flat();
+
+  // deduplicate by dir (a package could be in both npm/pnpm and uv)
+  const seen = new Set<string>();
+  const uniqueDocsPackages: DocsPackage[] = [];
+  for (const pkg of docsPackages) {
+    if (!seen.has(pkg.dir)) {
+      seen.add(pkg.dir);
+      uniqueDocsPackages.push(pkg);
+    }
+  }
+
+  const sorted = uniqueDocsPackages.sort((a, b) => {
+    const rank = (slug: string) => (order.includes(slug) ? order.indexOf(slug) : order.length);
+    return rank(a.slug) - rank(b.slug) || a.slug.localeCompare(b.slug);
+  });
 
   /** absolute path of a source file -> site URL (mirrors `rewrites`) */
   const toUrl = (file: string): string | undefined => {
@@ -144,7 +118,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
     let path: string | undefined;
     if (rel.startsWith(`${shell}/`)) path = rel.slice(shell.length + 1);
     else {
-      const pkg = docsPackages.find(({ dir }) => rel.startsWith(`${dir}/${docsDir}/`));
+      const pkg = sorted.find(({ dir }) => rel.startsWith(`${dir}/${docsDir}/`));
       if (pkg) path = `${pkg.slug}/${rel.slice(pkg.dir.length + docsDir.length + 2)}`;
     }
     return path && `/${path.replace(/\.md$/, "").replace(/(^|\/)index$/, "$1")}`;
@@ -172,9 +146,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
   });
   const sidebar = generateSidebar([
     sidebarOptions(join(root, shell), "/", false),
-    ...docsPackages.map(({ slug, dir }) =>
-      sidebarOptions(join(root, dir, docsDir), `/${slug}/`, true),
-    ),
+    ...sorted.map(({ slug, dir }) => sidebarOptions(join(root, dir, docsDir), `/${slug}/`, true)),
   ]) as DefaultTheme.Sidebar;
 
   const markdownConfig: MarkdownConfig = (md) => {
@@ -201,7 +173,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
         root,
         shell,
         // all packages, docs or not: their other files must be left out too
-        packages.map((pkg) => posix(relative(root, pkg.dir))).filter(Boolean),
+        allPackages.map(({ dir }) => dir),
         docsDir,
       ),
       ...(options.exclude ?? []),
@@ -209,7 +181,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
     rewrites: {
       [`${shell}/:rest*`]: ":rest*",
       ...Object.fromEntries(
-        docsPackages.map(({ slug, dir }) => [`${dir}/${docsDir}/:rest*`, `${slug}/:rest*`]),
+        sorted.map(({ slug, dir }) => [`${dir}/${docsDir}/:rest*`, `${slug}/:rest*`]),
       ),
     },
     markdown: { config: markdownConfig },
@@ -219,7 +191,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
           ? []
           : [
               restartOnPageChanges(
-                [join(root, shell), ...docsPackages.map(({ dir }) => join(root, dir, docsDir))],
+                [join(root, shell), ...sorted.map(({ dir }) => join(root, dir, docsDir))],
                 typeof options.restart === "object" ? options.restart : {},
               ),
             ],
@@ -228,7 +200,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
       nav: [
         {
           text: navText,
-          items: docsPackages.map(({ name, link }) => ({ text: name, link })),
+          items: sorted.map(({ name, link }) => ({ text: name, link })),
         },
       ],
       sidebar,

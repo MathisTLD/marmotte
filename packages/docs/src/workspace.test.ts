@@ -3,7 +3,7 @@ import { createMarkdownRenderer } from "vitepress";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { withTmpDir } from "@mrmt/vitest";
-import { workspaceDocs } from "./workspace";
+import { workspaceDocs } from "./workspace/index.js";
 
 const tmp = withTmpDir();
 
@@ -30,6 +30,21 @@ async function setup() {
   await write("packages/a/docs/index.md");
   await write("packages/a/docs/guide.md");
   await write("packages/b/docs/only/x.md");
+}
+
+/** a mixed workspace: pnpm + uv (Python) */
+async function setupMixed() {
+  await setup();
+  await write(
+    "pyproject.toml",
+    `[tool.uv.workspace]\nmembers = ["packages/python-lib"]\n\n[tool.uv]\npython = "3.12"\n`,
+  );
+  await write(
+    "packages/python-lib/pyproject.toml",
+    `[project]\nname = "mrmt-python-lib"\nversion = "0.1.0"\n`,
+  );
+  await write("packages/python-lib/docs/index.md");
+  await write("packages/python-lib/src/mrmt_python_lib/__init__.py", "");
 }
 
 describe("workspaceDocs", () => {
@@ -79,5 +94,28 @@ describe("workspaceDocs", () => {
     expect(html).toContain('href="/a/guide.html"');
     expect(html).toContain('href="/b/only/x.html#top"');
     expect(html).toContain('href="/"');
+  });
+
+  test("discovers uv workspace packages alongside npm/pnpm", async () => {
+    await setupMixed();
+    const config = await workspaceDocs({ root: tmp.path, order: ["b"] });
+
+    // nav should list both npm and uv packages
+    expect(config.themeConfig.nav[0].items.map((i: { text: string }) => i.text)).toEqual([
+      "@x/b",
+      "@x/a",
+      "mrmt-python-lib",
+    ]);
+    // rewrites should include the uv package
+    expect(config.rewrites).toHaveProperty("packages/python-lib/docs/:rest*");
+    // srcExclude should leave out the uv package's non-docs files
+    expect(config.srcExclude).toEqual(expect.arrayContaining(["packages/python-lib/src/**"]));
+    // sidebar should have the uv package
+    expect(Object.keys(config.themeConfig.sidebar).sort()).toEqual([
+      "/",
+      "/a/",
+      "/b/",
+      "/python-lib/",
+    ]);
   });
 });
