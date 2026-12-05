@@ -1,5 +1,6 @@
 import { defineConfig } from "vite-plus";
-import { PackageMeta } from "@mrmt/vite/package-meta";
+// from source: configs are loaded before any package is built (a fresh checkout has no dist)
+import { PackageMeta } from "../vite/src/package-meta";
 import { packageConfig } from "../../tooling/pack";
 
 export default defineConfig(
