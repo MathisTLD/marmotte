@@ -27,7 +27,7 @@ export default defineConfig({
 });
 ```
 
-- Packages are discovered from the workspace definition by _providers_: `nodeProvider` (npm and pnpm workspaces, through [`@manypkg/get-packages`](https://github.com/Thinkmanager/manypkg)) and `uvProvider` (`[tool.uv.workspace]` members of a `pyproject.toml`). Both run by default; pass `providers` to choose. Every package with markdown in its `docs/` folder is served at `/<package directory name>/`, and the shell folder (`docs/` by default) at `/`.
+- Packages are discovered from the workspace definition by _providers_: `nodeProvider` (npm and pnpm workspaces, through [`@manypkg/get-packages`](https://github.com/Thinkmanager/manypkg)) and `uvProvider` (`[tool.uv.workspace]` members of a `pyproject.toml`). Both run by default; pass `providers` to choose. Every package with markdown in its `docs/` folder is served at `/<package directory>/` (`/packages/vite/` for `packages/vite`), and the shell folder (`docs/` by default) at `/`.
 - Pages are **read in place**: nothing is copied, so the files stay where agents and contributors look for them.
 - **Relative `.md` links work on disk and on the site**, including across packages (`../../vite/docs/lib.md`): they are resolved from the real source file and mapped to site URLs.
 - It adds a **Packages** nav dropdown and one sidebar per package, and generates the `srcExclude` that keeps READMEs, changelogs and sources out of the site.

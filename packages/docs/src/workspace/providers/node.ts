@@ -16,7 +16,7 @@ export const nodeProvider: WorkspaceProvider = {
     return all
       .filter(({ dir }) => hasMarkdown(join(root, dir, docsDir)))
       .map(({ dir, name }) => {
-        const slug = basename(dir);
+        const slug = dir;
         const page = firstPage(join(root, dir, docsDir));
         return { slug, name, dir, link: `/${slug}/${page}` };
       });

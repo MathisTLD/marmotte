@@ -34,15 +34,15 @@ docs/         the site shell: home page and cross-cutting pages
 AGENTS.md     a short pointer into the docs, not a copy of them
 ```
 
-| Rule                                                                                        | Applied by                               |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| A package with markdown in its `docs/` folder is served at `/<package directory name>/`.    | tooling: [`workspaceDocs()`](./index.md) |
-| Pages are read in place, never copied.                                                      | tooling                                  |
-| READMEs, changelogs and sources are not pages.                                              | tooling                                  |
-| An `index.md` per package.                                                                  | convention                               |
-| One topic per file, named after it; a topic that grows becomes a folder with an `index.md`. | convention                               |
-| Front matter `title` (else the first heading) and `order` where the order matters.          | tooling: sidebar                         |
-| Generated pages (`api/`) are gitignored and written by the package build.                   | convention                               |
+| Rule                                                                                                                        | Applied by                               |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A package with markdown in its `docs/` folder is served at `/<package directory>/` (`/packages/vite/` for `packages/vite`). | tooling: [`workspaceDocs()`](./index.md) |
+| Pages are read in place, never copied.                                                                                      | tooling                                  |
+| READMEs, changelogs and sources are not pages.                                                                              | tooling                                  |
+| An `index.md` per package.                                                                                                  | convention                               |
+| One topic per file, named after it; a topic that grows becomes a folder with an `index.md`.                                 | convention                               |
+| Front matter `title` (else the first heading) and `order` where the order matters.                                          | tooling: sidebar                         |
+| Generated pages (`api/`) are gitignored and written by the package build.                                                   | convention                               |
 
 ## Links
 
@@ -72,7 +72,7 @@ AGENTS.md     a short pointer into the docs, not a copy of them
 
 ## Packages with their own site
 
-| Rule                                                                                                                     | Applied by         |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| A docs folder with its own `.vitepress/` is a separate site; the root site builds it under `/<package directory name>/`. | tooling, _planned_ |
-| Links between sites are written like any other relative link and resolved to the right site.                             | tooling, _planned_ |
+| Rule                                                                                                                | Applied by         |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| A docs folder with its own `.vitepress/` is a separate site; the root site builds it under `/<package directory>/`. | tooling, _planned_ |
+| Links between sites are written like any other relative link and resolved to the right site.                        | tooling, _planned_ |

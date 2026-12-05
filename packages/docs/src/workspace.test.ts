@@ -55,15 +55,19 @@ describe("workspaceDocs", () => {
     expect(config.srcDir).toBe("..");
     expect(config.rewrites).toEqual({
       "docs/:rest*": ":rest*",
-      "packages/a/docs/:rest*": "a/:rest*",
-      "packages/b/docs/:rest*": "b/:rest*",
+      "packages/a/docs/:rest*": "packages/a/:rest*",
+      "packages/b/docs/:rest*": "packages/b/:rest*",
     });
     // `c` has no docs: not in the nav. `b` is ordered first and has no index: links its first page.
     expect(config.themeConfig.nav[0].items).toEqual([
-      { text: "@x/b", link: "/b/only/x" },
-      { text: "@x/a", link: "/a/" },
+      { text: "@x/b", link: "/packages/b/only/x" },
+      { text: "@x/a", link: "/packages/a/" },
     ]);
-    expect(Object.keys(config.themeConfig.sidebar).sort()).toEqual(["/", "/a/", "/b/"]);
+    expect(Object.keys(config.themeConfig.sidebar).sort()).toEqual([
+      "/",
+      "/packages/a/",
+      "/packages/b/",
+    ]);
     // the shell sidebar ends with the same package list as the nav
     const shellItems = (config.themeConfig.sidebar as any)["/"].items;
     expect(shellItems.at(-1)).toMatchObject({
@@ -92,13 +96,13 @@ describe("workspaceDocs", () => {
     const html = md.render(
       "[own](./guide.md) [other](../../b/docs/only/x.md#top) [shell](../../../docs/index.md)",
       {
-        path: join(tmp.path, "a/index.md"),
-        relativePath: "a/index.md",
+        path: join(tmp.path, "packages/a/index.md"),
+        relativePath: "packages/a/index.md",
         realPath: join(tmp.path, "packages/a/docs/index.md"),
       },
     );
-    expect(html).toContain('href="/a/guide.html"');
-    expect(html).toContain('href="/b/only/x.html#top"');
+    expect(html).toContain('href="/packages/a/guide.html"');
+    expect(html).toContain('href="/packages/b/only/x.html#top"');
     expect(html).toContain('href="/"');
   });
 
@@ -119,9 +123,9 @@ describe("workspaceDocs", () => {
     // sidebar should have the uv package
     expect(Object.keys(config.themeConfig.sidebar).sort()).toEqual([
       "/",
-      "/a/",
-      "/b/",
-      "/python-lib/",
+      "/packages/a/",
+      "/packages/b/",
+      "/packages/python-lib/",
     ]);
   });
 });

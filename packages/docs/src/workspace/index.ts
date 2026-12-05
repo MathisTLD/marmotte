@@ -1,8 +1,8 @@
 // VitePress config for monorepos where each package keeps its docs next to its code
 // (`packages/<pkg>/docs/**`) and one site aggregates them. Pages are read in place (no copy),
-// served under `/<package dir name>/`. Discovers npm, pnpm and uv (Python) packages.
+// served under `/<package dir>/`. Discovers npm, pnpm and uv (Python) packages.
 import { readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import {
   generateSidebar,
   restartOnPageChanges,
@@ -22,7 +22,7 @@ export interface WorkspaceDocsOptions {
   shell?: string;
   /** Docs folder inside each package. @default "docs" */
   docsDir?: string;
-  /** Package directory names listed first in the nav, in this order. Others follow alphabetically. */
+  /** Package directory names (`vite`, not `packages/vite`) listed first in the nav, in this order. Others follow alphabetically. */
   order?: string[];
   /** Label of the nav dropdown listing the packages. @default "Packages" */
   navText?: string;
@@ -67,7 +67,7 @@ function excludes(root: string, shell: string, packageDirs: string[], docsDir: s
  * VitePress config pieces for a monorepo whose packages keep their docs next to its code.
  *
  * - every workspace package (npm, pnpm and uv workspaces) with markdown
- *   in its `docs/` folder is served at `/<package dir name>/`
+ *   in its `docs/` folder is served at `/<package dir>/` (`/packages/vite/`)
  * - the shell folder (default `docs/`) is served at `/`
  * - relative links between `.md` files work on disk **and** on the site, so people and agents can
  *   follow them without the built site (`../../vite/docs/lib.md`)
@@ -109,8 +109,11 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
   }
 
   const sorted = uniqueDocsPackages.sort((a, b) => {
-    const rank = (slug: string) => (order.includes(slug) ? order.indexOf(slug) : order.length);
-    return rank(a.slug) - rank(b.slug) || a.slug.localeCompare(b.slug);
+    const rank = ({ dir }: DocsPackage) => {
+      const i = order.indexOf(basename(dir));
+      return i < 0 ? order.length : i;
+    };
+    return rank(a) - rank(b) || a.slug.localeCompare(b.slug);
   });
 
   /** absolute path of a source file -> site URL (mirrors `rewrites`) */

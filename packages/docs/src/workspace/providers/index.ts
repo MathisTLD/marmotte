@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import { basename, join, resolve, sep } from "node:path";
+import { join, sep } from "node:path";
 
 /** A package discovered by a provider */
 export interface ResolvedPackage {
@@ -11,7 +11,7 @@ export interface ResolvedPackage {
 
 /** A package that has docs (includes first page info) */
 export interface DocsPackage extends ResolvedPackage {
-  /** URL segment and directory name, e.g. `vite-ui` */
+  /** URL path of the package docs: its directory, e.g. `packages/vite-ui` */
   slug: string;
   /** first page of the package docs, as a site URL */
   link: string;

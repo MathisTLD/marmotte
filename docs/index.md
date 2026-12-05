@@ -16,31 +16,31 @@ hero:
       link: /guide/
     - theme: alt
       text: API Reference
-      link: /vite/api/
+      link: /packages/vite/api/
 
 features:
   - title: "📦 Library building"
     details: "One-liner Vite config for ESM libraries: automatic entry discovery, TypeScript declarations, source maps, and node externals."
-    link: /vite/lib
+    link: /packages/vite/lib
     linkText: Build a library
 
   - title: "🎨 Vue + Vuetify"
     details: "Pre-wired Vue 3, unplugin-vue-components, Vuetify, and vue-router. Works for both UI libraries and full applications."
-    link: /vite-ui/
+    link: /packages/vite-ui/
     linkText: Build a Vue app
 
   - title: "📖 Documentation"
     details: "VitePress dev server embedded in your Vite dev server. API reference auto-generated from JSDoc via TypeDoc."
-    link: /vite/docs
+    link: /packages/vite/docs
     linkText: Set up docs
 
   - title: "🧪 Testing utilities"
     details: "Vitest helpers for temporary directories with automatic cleanup via beforeAll/afterAll hooks."
-    link: /vitest/
+    link: /packages/vitest/
     linkText: Testing helpers
 
   - title: "🤖 AI integration"
     details: "MCP server for Claude Code, Claude Desktop, and Cursor. Programmatic API for Node.js scripts and AI-generated code."
-    link: /cli/ai
+    link: /packages/cli/ai
     linkText: AI integration
 ---
