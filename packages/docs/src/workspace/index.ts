@@ -1,8 +1,8 @@
 // VitePress config for monorepos where each package keeps its docs next to its code
 // (`packages/<pkg>/docs/**`) and one site aggregates them. Pages are read in place (no copy),
 // served under `/<package dir name>/`. Discovers npm, pnpm and uv (Python) packages.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { readdirSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import {
   generateSidebar,
   restartOnPageChanges,
@@ -10,9 +10,10 @@ import {
   type VitePressSidebarOptions,
 } from "@mrmt/vitepress-plugin-sidebar";
 import type { DefaultTheme, UserConfig } from "vitepress";
+import { relativeLinks } from "../links.js";
 import { nodeProvider, uvProvider } from "./providers/index.js";
-import type { DocsPackage, ResolvedPackage, WorkspaceProvider } from "./providers/index.js";
-import { hasMarkdown, firstPage, posix } from "./providers/index.js";
+import type { DocsPackage, WorkspaceProvider } from "./providers/index.js";
+import { posix } from "./providers/index.js";
 
 export interface WorkspaceDocsOptions {
   /** Monorepo root. Defaults to the workspace root found from `process.cwd()`. */
@@ -36,8 +37,6 @@ export interface WorkspaceDocsOptions {
   /** Providers to use. Defaults to `[nodeProvider, uvProvider]`. Pass `[]` for no providers. */
   providers?: WorkspaceProvider[];
 }
-
-type MarkdownConfig = NonNullable<NonNullable<UserConfig["markdown"]>["config"]>;
 
 /** `srcExclude` can't express "everything but these folders" (negated globs don't work), so
  * list what to leave out: for the root and for every workspace package, all entries but the
@@ -76,12 +75,14 @@ function excludes(root: string, shell: string, packageDirs: string[], docsDir: s
  *
  * ```ts
  * // docs/.vitepress/config.ts
- * export default async () =>
- *   defineConfig({ title: "my monorepo", ...(await workspaceDocs()) });
+ * export default defineConfig({
+ *   extends: await workspaceDocs(),
+ *   title: "my monorepo",
+ * });
  * ```
  *
- * ponytail: spread it, don't merge: if you set `themeConfig`, `markdown`, `vite` or `rewrites`
- * yourself, merge with the returned values by hand.
+ * Use it as VitePress's `extends`: your own config is merged on top (objects deeply, arrays
+ * appended, so your `nav` items come after the Packages dropdown).
  */
 export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
   const {
@@ -147,24 +148,10 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
   const sidebar = generateSidebar([
     sidebarOptions(join(root, shell), "/", false),
     ...sorted.map(({ slug, dir }) => sidebarOptions(join(root, dir, docsDir), `/${slug}/`, true)),
-  ]) as DefaultTheme.Sidebar;
-
-  const markdownConfig: MarkdownConfig = (md) => {
-    // On-disk relative links (`../../vite/docs/lib.md`) are resolved from the real source file
-    // (`env.realPath`; with rewrites `env.path` is the virtual one), then mapped to site URLs.
-    md.core.ruler.push("marmotte-workspace-links", (state) => {
-      const file = state.env.realPath as string | undefined;
-      if (!file) return;
-      for (const block of state.tokens) {
-        for (const token of block.children ?? []) {
-          if (token.type !== "link_open") continue;
-          const match = token.attrGet("href")?.match(/^(\.{1,2}\/[^#?]*\.md)(#.*)?$/);
-          const url = match && toUrl(resolve(dirname(file), match[1]));
-          if (url) token.attrSet("href", url + (match[2] ?? ""));
-        }
-      }
-    });
-  };
+  ]) as Record<string, { items: DefaultTheme.SidebarItem[] }>;
+  const packageItems = sorted.map(({ name, link }) => ({ text: name, link }));
+  // the shell sidebar lists the packages too, so they are reachable without the nav dropdown
+  sidebar["/"]?.items.push({ text: navText, collapsed: false, items: packageItems });
 
   return {
     srcDir: posix(relative(join(root, shell), root)) || ".",
@@ -184,7 +171,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
         sorted.map(({ slug, dir }) => [`${dir}/${docsDir}/:rest*`, `${slug}/:rest*`]),
       ),
     },
-    markdown: { config: markdownConfig },
+    markdown: { config: relativeLinks(toUrl) },
     vite: {
       plugins:
         options.restart === false
@@ -200,7 +187,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
       nav: [
         {
           text: navText,
-          items: sorted.map(({ name, link }) => ({ text: name, link })),
+          items: packageItems,
         },
       ],
       sidebar,

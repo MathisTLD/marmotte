@@ -34,11 +34,11 @@ Decisions we have not taken yet. Each entry records what we know, so the discuss
 
 **What blocks today, and the fix.**
 
-| What                                      | Today                                                                           | Fix                                                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Docs discovery (`@mrmt/docs`)             | `workspaceDocs()` finds packages through `@manypkg/get-packages`: npm/pnpm only | also read `[tool.uv.workspace]` members from `pyproject.toml`, and the package name from `pyproject.toml`                   |
-| Tasks (`vp run build/test`, cache, order) | `vp` only sees pnpm packages                                                    | a private `package.json` per Python package whose scripts call `uv build` / `uv run pytest`, so `vp` orders and caches them |
-| Releases                                  | changesets versions `package.json` only                                         | the `version` step copies the version into `pyproject.toml` (`uv version <v>`); `release` adds `uv publish`                 |
+| What                                      | Today                                                                                             | Fix                                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Docs discovery (`@mrmt/docs`)             | done: `uvProvider` reads `[tool.uv.workspace]` members and the package name from `pyproject.toml` | -                                                                                                                           |
+| Tasks (`vp run build/test`, cache, order) | `vp` only sees pnpm packages                                                                      | a private `package.json` per Python package whose scripts call `uv build` / `uv run pytest`, so `vp` orders and caches them |
+| Releases                                  | changesets versions `package.json` only                                                           | the `version` step copies the version into `pyproject.toml` (`uv version <v>`); `release` adds `uv publish`                 |
 
 **Also.**
 

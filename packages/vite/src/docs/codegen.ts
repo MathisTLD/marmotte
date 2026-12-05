@@ -21,21 +21,18 @@ export async function writeDefaultFiles(ctx: Context, force = false) {
       ? `import { defineConfig } from "vitepress";
 import { workspaceDocs } from "@mrmt/docs";
 
-export default async () => {
-  // pages are read in place from \`<package>/docs/\` of every workspace package
-  const workspace = await workspaceDocs();
-  return defineConfig({
-    title: "${pkg.name}",
-    ...workspace,
-    themeConfig: {
-      ...workspace.themeConfig,
-      // enable search by default
-      search: {
-        provider: "local",
-      },
+export default defineConfig({
+  // pages are read in place from \`<package>/docs/\` of every workspace package;
+  // what follows is merged on top of it
+  extends: await workspaceDocs(),
+  title: "${pkg.name}",
+  themeConfig: {
+    // enable search by default
+    search: {
+      provider: "local",
     },
-  });
-}
+  },
+});
 `
       : `import { defineConfig } from "vitepress";
 import Sidebar from "@mrmt/vitepress-plugin-sidebar";

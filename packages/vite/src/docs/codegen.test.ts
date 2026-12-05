@@ -33,8 +33,7 @@ describe("writeDefaultFiles", () => {
     await scaffold({ workspace: true }, { description: "A monorepo" });
     const config = await read("docs/.vitepress/config.ts");
     expect(config).toContain('import { workspaceDocs } from "@mrmt/docs";');
-    expect(config).toContain("await workspaceDocs()");
-    expect(config).toContain("...workspace.themeConfig");
+    expect(config).toContain("extends: await workspaceDocs()");
     expect(config).not.toContain("Sidebar()");
     const home = await read("docs/index.md");
     expect(home).toContain('tagline: "A monorepo"');

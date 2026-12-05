@@ -8,7 +8,7 @@ export const commonDevDependencies = ({ marmotteVersion }: Options) => ({
   "@mrmt/vite": `^${marmotteVersion}`,
   "@mrmt/vitepress-plugin-sidebar": `^${marmotteVersion}`,
   vite: "^8.0.3",
-  vitepress: "^2.0.0-alpha.16",
+  vitepress: "^2.0.0-alpha.19",
   vitest: "^4.0.18",
 });
 

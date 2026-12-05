@@ -40,11 +40,11 @@
     "@mrmt/tsconfig": "workspace:^",
     "@mrmt/vitest": "workspace:^",
     "vite": "*",
-    "vitepress": "^2.0.0-alpha.16",
+    "vitepress": "^2.0.0-alpha.19",
     "vitest": "*"
   },
   "peerDependencies": {
     "vite": "^7.0.0 || ^8.0.0",
-    "vitepress": "^2.0.0-alpha.16"
+    "vitepress": "^2.0.0-alpha.19"
   }
 }

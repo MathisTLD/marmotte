@@ -64,6 +64,12 @@ describe("workspaceDocs", () => {
       { text: "@x/a", link: "/a/" },
     ]);
     expect(Object.keys(config.themeConfig.sidebar).sort()).toEqual(["/", "/a/", "/b/"]);
+    // the shell sidebar ends with the same package list as the nav
+    const shellItems = (config.themeConfig.sidebar as any)["/"].items;
+    expect(shellItems.at(-1)).toMatchObject({
+      text: "Packages",
+      items: config.themeConfig.nav[0].items,
+    });
     // everything but the docs folders is excluded
     expect(config.srcExclude).toEqual(
       expect.arrayContaining([
