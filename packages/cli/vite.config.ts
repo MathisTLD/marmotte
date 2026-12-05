@@ -1,10 +1,12 @@
 import { defineConfig } from "vite-plus";
+import { PackageMeta } from "@mrmt/vite/package-meta";
 import { packageConfig } from "../../tooling/pack";
 
 export default defineConfig(
-  packageConfig(import.meta.dirname, {
+  packageConfig({
     test: true,
     pack: {
+      plugins: [PackageMeta()],
       entry: {
         "cli/index": "src/cli/index.ts",
         "cli/api": "src/cli/api.ts",

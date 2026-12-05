@@ -27,7 +27,7 @@ This single call wires up:
 - **Node externals** — everything in `dependencies` and `peerDependencies` is excluded from the bundle.
 - **VitePress docs** embedded in the dev server (see [Documentation](./docs.md)).
 - **`@` alias** pointing to your `src/` directory.
-- **`VITE_PACKAGE_NAME` / `VITE_PACKAGE_VERSION`** env vars injected from `package.json`.
+- **`VITE_PACKAGE_NAME` / `VITE_PACKAGE_VERSION`** env vars injected from `package.json` by [`PackageMeta()`](../src/package-meta/index.ts#PackageMeta), typed as `string`.
 
 ## Entry points
 

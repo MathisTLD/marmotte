@@ -8,7 +8,7 @@ The toolchain is Vite+ (`vite-plus`) on pnpm: `vp pack` (tsdown/rolldown) builds
 
 ## Per-package build
 
-Each buildable package has a `vite.config.ts` calling `packageConfig(import.meta.dirname, { pack: { entry: {...} }, test: true })` from `tooling/pack.ts`. It returns:
+Each buildable package has a `vite.config.ts` calling `packageConfig({ pack: { entry: {...} }, test: true })` from `tooling/pack.ts`. It returns:
 
 - the `pack` block: ESM only, **bundled per entry** (so code inlined from private packages is tree-shaken), `.js` / `.d.ts` output, hidden sourcemaps (excluded from tarballs);
 - the `build` and `test` tasks.

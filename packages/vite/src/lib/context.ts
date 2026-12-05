@@ -104,7 +104,7 @@ class VitePluginContext<Paths, Opts> {
     options?: Parameters<typeof writeDefaultFile>[2],
     ctx?: Partial<CodeGenContext>,
   ) {
-    return writeDefaultFile(file, content, options, {
+    return writeDefaultFile(file, content, options ?? {}, {
       generator: ctx?.generator ?? this.generator,
       commentType: ctx?.commentType ?? resolveCommentType(file, true),
     });

@@ -1,25 +1,40 @@
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { ZPackageJson } from "@mrmt/utils/package-json";
+
+declare global {
+  interface ImportMetaEnv {
+    /** `name` of the package being built, from its `package.json` */
+    readonly VITE_PACKAGE_NAME: string;
+    /** `version` of the package being built, from its `package.json` */
+    readonly VITE_PACKAGE_VERSION: string;
+  }
+}
 
 /**
- * Injects process.env.VITE_PACKAGE_NAME and process.env.VITE_PACKAGE_VERSION
+ * Replaces `import.meta.env.VITE_PACKAGE_NAME` and `import.meta.env.VITE_PACKAGE_VERSION` with the
+ * `name` and `version` of the `package.json` in the project root. Works in Vite builds and in
+ * `vp pack`.
  */
 export function PackageMeta(): Plugin {
+  const defines = (root: string) => {
+    const { name, version } = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+    return {
+      "import.meta.env.VITE_PACKAGE_NAME": JSON.stringify(name),
+      "import.meta.env.VITE_PACKAGE_VERSION": JSON.stringify(version),
+    };
+  };
   return {
-    name: "package-meta",
-    enforce: "post",
-    // using the `configResolved` hook doesn't work so me use the `config` hook with `enforce: "post"`
-    config(config) {
-      const pkgPath =
-        // TODO: learn more about this env var
-        process.env.npm_package_json ?? resolve(config.root ?? process.cwd(), "package.json");
-      if (statSync(pkgPath).isFile()) {
-        const pkg = ZPackageJson.parse(JSON.parse(readFileSync(pkgPath, { encoding: "utf8" })));
-        process.env.VITE_PACKAGE_NAME = pkg.name;
-        process.env.VITE_PACKAGE_VERSION = pkg.version;
-      }
+    name: "marmotte:package-meta",
+    // Vite
+    config: (config) => ({ define: defines(config.root ?? process.cwd()) }),
+    // `vp pack` (rolldown) doesn't call `config`
+    options(options) {
+      options.transform = {
+        ...options.transform,
+        define: { ...options.transform?.define, ...defines(options.cwd ?? process.cwd()) },
+      };
+      return options;
     },
   };
 }

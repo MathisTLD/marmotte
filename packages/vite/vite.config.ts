@@ -1,5 +1,6 @@
 import { defineConfig } from "vite-plus";
 import { packageConfig } from "../../tooling/pack";
+import { PackageMeta } from "./src/package-meta";
 import { apiDocs } from "../../tooling/typedoc";
 
 const entry = {
@@ -13,8 +14,8 @@ const entry = {
 };
 
 export default defineConfig(
-  packageConfig(import.meta.dirname, {
+  packageConfig({
     test: true,
-    pack: { entry, plugins: [apiDocs(import.meta.dirname, entry)] },
+    pack: { entry, plugins: [PackageMeta(), apiDocs(import.meta.dirname, entry)] },
   }),
 );

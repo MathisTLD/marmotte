@@ -28,10 +28,6 @@
       "types": "./dist/package-json.d.ts",
       "import": "./dist/package-json.js"
     },
-    "./package-meta": {
-      "types": "./dist/package-meta.d.ts",
-      "import": "./dist/package-meta.js"
-    },
     "./codegen": {
       "types": "./dist/codegen/index.d.ts",
       "import": "./dist/codegen/index.js"

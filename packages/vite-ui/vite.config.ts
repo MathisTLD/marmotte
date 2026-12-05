@@ -5,7 +5,7 @@ import { apiDocs } from "../../tooling/typedoc";
 const entry = { index: "src/index.ts" };
 
 export default defineConfig(
-  packageConfig(import.meta.dirname, {
+  packageConfig({
     test: false,
     pack: { entry, plugins: [apiDocs(import.meta.dirname, entry)] },
   }),

@@ -9,9 +9,9 @@ const CommentTypeResolvers: [CommentType, RegExp][] = [
 ];
 
 /**
- * Register a new resolver for {@link resolveCommentType}
+ * Register a new resolver for `resolveCommentType`
  * @param type
- * @param pattern If matched {@link type} will be returned by {@link resolveCommentType}
+ * @param pattern If matched `type` will be returned by `resolveCommentType`
  * @param important if true, this resolver will have higher priority (false by default)
  */
 export function registerCommentTypeResolver(type: CommentType, pattern: RegExp, important = false) {

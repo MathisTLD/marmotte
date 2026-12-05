@@ -116,4 +116,4 @@ const MyContext = contextFactory(
 
 ### Package name and version injection
 
-`vp pack` replaces `import.meta.env.VITE_PACKAGE_NAME` and `import.meta.env.VITE_PACKAGE_VERSION` with the **package's own** name and version at build time (see `tooling/pack.ts`). A generated-file header therefore names the package whose code wrote it. Packages are versioned in lockstep.
+The `PackageMeta()` plugin of `@mrmt/vite` replaces `import.meta.env.VITE_PACKAGE_NAME` and `import.meta.env.VITE_PACKAGE_VERSION` with the `name` and `version` of the `package.json` being built, in Vite builds and in `vp pack` (add it to `pack.plugins`). It also types them (`ImportMetaEnv`): add `/// <reference types="@mrmt/vite/package-meta" />` to the package's sources. `@mrmt/vite` uses it from source (it can't use its own build), `marmotte` from `@mrmt/vite`. A generated-file header therefore names the package whose code wrote it. Private inlined packages like `@mrmt/utils` must not read these themselves (they would bake in their own name): callers pass the generator. Packages are versioned in lockstep.
