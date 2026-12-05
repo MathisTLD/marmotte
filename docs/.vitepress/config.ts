@@ -3,7 +3,15 @@ import { workspaceDocs } from "@mrmt/docs";
 import pkg from "../../packages/cli/package.json";
 
 export default defineConfig({
-  extends: await workspaceDocs({ order: ["vite", "vite-ui", "vitest", "cli"] }),
+  extends: await workspaceDocs({
+    // the main packages first, the others follow alphabetically
+    sections: {
+      "packages/vite": { order: -4 },
+      "packages/vite-ui": { order: -3 },
+      "packages/vitest": { order: -2 },
+      "packages/cli": { order: -1 },
+    },
+  }),
   title: "marmotte",
   themeConfig: {
     // enable search by default

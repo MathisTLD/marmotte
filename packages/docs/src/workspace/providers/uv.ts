@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
-import type { WorkspaceProvider, ResolvedPackage, DocsPackage } from "./index.js";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import type { ResolvedPackage, WorkspaceProvider } from "./index.js";
 import { hasMarkdown, firstPage, posix } from "./index.js";
 
 /** Minimal parser for `[tool.uv.workspace]` members in a `pyproject.toml`. */

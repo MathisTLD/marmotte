@@ -77,7 +77,7 @@ export default defineConfig({
 
 The first run writes the same default files as above, with two differences:
 
-- `docs/.vitepress/config.ts` calls [`workspaceDocs()`](../../docs/docs/index.md) instead of the single-site `Sidebar()` plugin, so each package with markdown in its `docs/` folder is served at `/<package directory>/` (`/packages/vite/` for `packages/vite`), with a **Packages** nav dropdown, a sidebar per package, and relative `.md` links working across packages. Pass options (`order`, `shell`, `restart`, …) to `workspaceDocs()` in that file: it is a default file, so it is yours to edit.
+- `docs/.vitepress/config.ts` calls [`workspaceDocs()`](../../docs/docs/index.md) instead of the single-site `Sidebar()` plugin, so each package with markdown in its `docs/` folder is served at `/<package directory>/` (`/packages/vite/` for `packages/vite`), with a **Packages** nav dropdown, a sidebar per package, and relative `.md` links working across packages. Pass options (`sections`, `shell`, `restart`, …) to `workspaceDocs()` in that file: it is a default file, so it is yours to edit.
 - `docs/index.md` has no "API Reference" button, since there is no single API reference to point at.
 
 Notes:

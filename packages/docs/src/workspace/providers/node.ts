@@ -1,6 +1,6 @@
 import { getPackages } from "@manypkg/get-packages";
-import { basename, join, relative, resolve } from "node:path";
-import type { WorkspaceProvider, ResolvedPackage, DocsPackage } from "./index.js";
+import { join, relative } from "node:path";
+import type { WorkspaceProvider } from "./index.js";
 import { hasMarkdown, firstPage, posix } from "./index.js";
 
 export const nodeProvider: WorkspaceProvider = {

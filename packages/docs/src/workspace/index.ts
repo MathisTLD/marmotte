@@ -14,6 +14,7 @@ import { relativeLinks } from "../links.js";
 import { nodeProvider, uvProvider } from "./providers/index.js";
 import type { DocsPackage, WorkspaceProvider } from "./providers/index.js";
 import { posix } from "./providers/index.js";
+import { indexTitle } from "./title.js";
 
 export interface WorkspaceDocsOptions {
   /** Monorepo root. Defaults to the workspace root found from `process.cwd()`. */
@@ -22,8 +23,14 @@ export interface WorkspaceDocsOptions {
   shell?: string;
   /** Docs folder inside each package. @default "docs" */
   docsDir?: string;
-  /** Package directory names (`vite`, not `packages/vite`) listed first in the nav, in this order. Others follow alphabetically. */
-  order?: string[];
+  /**
+   * Per-section overrides, keyed by the section's directory (`packages/vite`).
+   * - `order`: position in the nav and the Packages list, lowest first. Sections without one
+   *   count as `0` (like the sidebar) and tie alphabetically, so set only the few you care about.
+   * - `title`: label in the nav. Defaults to the title of the section's `index.md` (front matter
+   *   `title`, else its first `#` heading), else the directory name.
+   */
+  sections?: Record<string, { order?: number; title?: string }>;
   /** Label of the nav dropdown listing the packages. @default "Packages" */
   navText?: string;
   /** Extra `srcExclude` globs (relative to `root`). */
@@ -89,7 +96,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
     shell = "docs",
     docsDir = "docs",
     navText = "Packages",
-    order = [],
+    sections = {},
     providers = [nodeProvider, uvProvider],
   } = options;
   const root = resolve(options.root ?? process.cwd());
@@ -109,10 +116,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
   }
 
   const sorted = uniqueDocsPackages.sort((a, b) => {
-    const rank = ({ dir }: DocsPackage) => {
-      const i = order.indexOf(basename(dir));
-      return i < 0 ? order.length : i;
-    };
+    const rank = ({ dir }: DocsPackage) => sections[dir]?.order ?? 0;
     return rank(a) - rank(b) || a.slug.localeCompare(b.slug);
   });
 
@@ -152,7 +156,10 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
     sidebarOptions(join(root, shell), "/", false),
     ...sorted.map(({ slug, dir }) => sidebarOptions(join(root, dir, docsDir), `/${slug}/`, true)),
   ]) as Record<string, { items: DefaultTheme.SidebarItem[] }>;
-  const packageItems = sorted.map(({ name, link }) => ({ text: name, link }));
+  const packageItems = sorted.map(({ dir, link }) => ({
+    text: sections[dir]?.title ?? indexTitle(join(root, dir, docsDir)) ?? basename(dir),
+    link,
+  }));
   // the shell sidebar lists the packages too, so they are reachable without the nav dropdown
   sidebar["/"]?.items.push({ text: navText, collapsed: false, items: packageItems });
 

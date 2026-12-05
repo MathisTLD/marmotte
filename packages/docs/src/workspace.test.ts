@@ -27,7 +27,7 @@ async function setup() {
     await write(`packages/${name}/README.md`);
     await write(`packages/${name}/src/index.ts`, "export {};\n");
   }
-  await write("packages/a/docs/index.md");
+  await write("packages/a/docs/index.md", "---\ntitle: Alpha\n---\n# ignored heading\n");
   await write("packages/a/docs/guide.md");
   await write("packages/b/docs/only/x.md");
 }
@@ -43,14 +43,17 @@ async function setupMixed() {
     "packages/python-lib/pyproject.toml",
     `[project]\nname = "mrmt-python-lib"\nversion = "0.1.0"\n`,
   );
-  await write("packages/python-lib/docs/index.md");
+  await write("packages/python-lib/docs/index.md", "# Python lib\n");
   await write("packages/python-lib/src/mrmt_python_lib/__init__.py", "");
 }
 
 describe("workspaceDocs", () => {
   test("discovers packages with docs, maps them to urls and leaves other files out", async () => {
     await setup();
-    const config = await workspaceDocs({ root: tmp.path, order: ["b"] });
+    const config = await workspaceDocs({
+      root: tmp.path,
+      sections: { "packages/b": { order: -1 } },
+    });
 
     expect(config.srcDir).toBe("..");
     expect(config.rewrites).toEqual({
@@ -58,10 +61,11 @@ describe("workspaceDocs", () => {
       "packages/a/docs/:rest*": "packages/a/:rest*",
       "packages/b/docs/:rest*": "packages/b/:rest*",
     });
-    // `c` has no docs: not in the nav. `b` is ordered first and has no index: links its first page.
+    // `c` has no docs: not in the nav. `b` is ordered first and has no index: labelled with its
+    // directory, links its first page. `a` is labelled with its index front matter title.
     expect(config.themeConfig.nav[0].items).toEqual([
-      { text: "@x/b", link: "/packages/b/only/x" },
-      { text: "@x/a", link: "/packages/a/" },
+      { text: "b", link: "/packages/b/only/x" },
+      { text: "Alpha", link: "/packages/a/" },
     ]);
     expect(Object.keys(config.themeConfig.sidebar).sort()).toEqual([
       "/",
@@ -88,6 +92,19 @@ describe("workspaceDocs", () => {
     expect(config.srcExclude.filter((glob) => glob.includes("/docs"))).toEqual([]);
   });
 
+  test("sections override the title and order, the others keep their defaults", async () => {
+    await setup();
+    const config = await workspaceDocs({
+      root: tmp.path,
+      sections: { "packages/a": { title: "A!", order: 1 } },
+    });
+    // b (0) before a (1); a's title comes from the config, not its front matter
+    expect(config.themeConfig.nav[0].items.map((i: { text: string }) => i.text)).toEqual([
+      "b",
+      "A!",
+    ]);
+  });
+
   test("relative .md links resolve to site urls, across packages and to the shell", async () => {
     await setup();
     const config = await workspaceDocs({ root: tmp.path });
@@ -108,13 +125,16 @@ describe("workspaceDocs", () => {
 
   test("discovers uv workspace packages alongside npm/pnpm", async () => {
     await setupMixed();
-    const config = await workspaceDocs({ root: tmp.path, order: ["b"] });
+    const config = await workspaceDocs({
+      root: tmp.path,
+      sections: { "packages/b": { order: -1 } },
+    });
 
-    // nav should list both npm and uv packages
+    // nav should list both npm and uv packages (title from the first heading for the uv one)
     expect(config.themeConfig.nav[0].items.map((i: { text: string }) => i.text)).toEqual([
-      "@x/b",
-      "@x/a",
-      "mrmt-python-lib",
+      "b",
+      "Alpha",
+      "Python lib",
     ]);
     // rewrites should include the uv package
     expect(config.rewrites).toHaveProperty("packages/python-lib/docs/:rest*");
