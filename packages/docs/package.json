@@ -34,7 +34,8 @@
   },
   "dependencies": {
     "@manypkg/get-packages": "^3.1.0",
-    "@mrmt/vitepress-plugin-sidebar": "workspace:^"
+    "@mrmt/vitepress-plugin-sidebar": "workspace:^",
+    "vitepress-plugin-llms": "^1.15.0"
   },
   "devDependencies": {
     "@mrmt/tsconfig": "workspace:^",

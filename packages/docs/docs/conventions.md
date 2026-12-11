@@ -44,6 +44,13 @@ AGENTS.md     a short pointer into the docs, not a copy of them
 | Front matter `title` (else the first heading) and `order` where the order matters.                                          | tooling: sidebar                         |
 | Generated pages (`api/`) are gitignored and written by the package build.                                                   | convention                               |
 
+## Agents
+
+| Rule                                                                                                             | Applied by |
+| ---------------------------------------------------------------------------------------------------------------- | ---------- |
+| In the repository, agents read the markdown in the `docs/` folders, starting from `AGENTS.md`.                   | convention |
+| The deployed site also serves the docs as markdown: `/llms.txt`, `/llms-full.txt` and a `.md` copy of each page. | tooling    |
+
 ## Links
 
 | Rule                                                                                                                                    | Applied by                   |

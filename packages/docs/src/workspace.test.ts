@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { createMarkdownRenderer } from "vitepress";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { withTmpDir } from "@mrmt/vitest";
@@ -56,11 +55,9 @@ describe("workspaceDocs", () => {
     });
 
     expect(config.srcDir).toBe("..");
-    expect(config.rewrites).toEqual({
-      "docs/:rest*": ":rest*",
-      "packages/a/docs/:rest*": "packages/a/:rest*",
-      "packages/b/docs/:rest*": "packages/b/:rest*",
-    });
+    expect(config.rewrites("docs/guide/x.md")).toBe("guide/x.md");
+    expect(config.rewrites("packages/a/docs/index.md")).toBe("packages/a/index.md");
+    expect(config.rewrites("packages/b/docs/only/x.md")).toBe("packages/b/only/x.md");
     // `c` has no docs: not in the nav. `b` is ordered first and has no index: labelled with its
     // directory, links its first page. `a` is labelled with its index front matter title.
     expect(config.themeConfig.nav[0].items).toEqual([
@@ -108,19 +105,17 @@ describe("workspaceDocs", () => {
   test("relative .md links resolve to site urls, across packages and to the shell", async () => {
     await setup();
     const config = await workspaceDocs({ root: tmp.path });
-    const md = await createMarkdownRenderer(tmp.path, { config: config.markdown.config });
-    // with rewrites, `env.path` is the virtual path and `env.realPath` the real file
-    const html = md.render(
-      "[own](./guide.md) [other](../../b/docs/only/x.md#top) [shell](../../../docs/index.md)",
-      {
-        path: join(tmp.path, "packages/a/index.md"),
-        relativePath: "packages/a/index.md",
-        realPath: join(tmp.path, "packages/a/docs/index.md"),
-      },
+    const plugin = config.vite.plugins
+      .flat()
+      .find((p) => p.name === "marmotte:relative-links") as any;
+    const out = plugin.transform(
+      "[own](./guide.md) [other](../../b/docs/only/x.md#top) [shell](../../../docs/index.md) [ext](https://x.dev/a.md)",
+      join(tmp.path, "packages/a/docs/index.md"),
+    ).code;
+    // site paths: VitePress turns `.md` into `.html`, vitepress-plugin-llms keeps the markdown copy
+    expect(out).toBe(
+      "[own](/packages/a/guide.md) [other](/packages/b/only/x.md#top) [shell](/) [ext](https://x.dev/a.md)",
     );
-    expect(html).toContain('href="/packages/a/guide.html"');
-    expect(html).toContain('href="/packages/b/only/x.html#top"');
-    expect(html).toContain('href="/"');
   });
 
   test("discovers uv workspace packages alongside npm/pnpm", async () => {
@@ -137,7 +132,7 @@ describe("workspaceDocs", () => {
       "Python lib",
     ]);
     // rewrites should include the uv package
-    expect(config.rewrites).toHaveProperty("packages/python-lib/docs/:rest*");
+    expect(config.rewrites("packages/python-lib/docs/a/b.md")).toBe("packages/python-lib/a/b.md");
     // srcExclude should leave out the uv package's non-docs files
     expect(config.srcExclude).toEqual(expect.arrayContaining(["packages/python-lib/src/**"]));
     // sidebar should have the uv package

@@ -10,6 +10,7 @@ import {
   type VitePressSidebarOptions,
 } from "@mrmt/vitepress-plugin-sidebar";
 import type { DefaultTheme, UserConfig } from "vitepress";
+import llmstxt from "vitepress-plugin-llms";
 import { relativeLinks } from "../links.js";
 import { nodeProvider, uvProvider } from "./providers/index.js";
 import type { DocsPackage, WorkspaceProvider } from "./providers/index.js";
@@ -41,6 +42,12 @@ export interface WorkspaceDocsOptions {
    * @default true
    */
   restart?: boolean | RestartOptions;
+  /**
+   * LLM-friendly output from [vitepress-plugin-llms](https://github.com/okineadev/vitepress-plugin-llms):
+   * `/llms.txt`, `/llms-full.txt` and a `.md` copy of every page. Its options, or `false`.
+   * @default {}
+   */
+  llms?: false | Parameters<typeof llmstxt>[0];
   /** Providers to use. Defaults to `[nodeProvider, uvProvider]`. Pass `[]` for no providers. */
   providers?: WorkspaceProvider[];
 }
@@ -120,16 +127,16 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
     return rank(a) - rank(b) || a.slug.localeCompare(b.slug);
   });
 
-  /** absolute path of a source file -> site URL (mirrors `rewrites`) */
+  /** source file relative to `root` -> page path on the site (`packages/a/docs/x.md` -> `packages/a/x.md`) */
+  const rewrite = (rel: string): string | undefined => {
+    if (rel.startsWith(`${shell}/`)) return rel.slice(shell.length + 1);
+    const pkg = sorted.find(({ dir }) => rel.startsWith(`${dir}/${docsDir}/`));
+    if (pkg) return `${pkg.slug}/${rel.slice(pkg.dir.length + docsDir.length + 2)}`;
+  };
+  /** absolute path of a source file -> site path (`/packages/a/x.md`, `/packages/a/` for an index) */
   const toUrl = (file: string): string | undefined => {
-    const rel = posix(relative(root, file));
-    let path: string | undefined;
-    if (rel.startsWith(`${shell}/`)) path = rel.slice(shell.length + 1);
-    else {
-      const pkg = sorted.find(({ dir }) => rel.startsWith(`${dir}/${docsDir}/`));
-      if (pkg) path = `${pkg.slug}/${rel.slice(pkg.dir.length + docsDir.length + 2)}`;
-    }
-    return path && `/${path.replace(/\.md$/, "").replace(/(^|\/)index$/, "$1")}`;
+    const path = rewrite(posix(relative(root, file)));
+    return path && `/${path.replace(/(^|\/)index\.md$/, "$1")}`;
   };
 
   // vitepress-sidebar resolves `documentRootPath` from the current working directory
@@ -175,23 +182,20 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
       ),
       ...(options.exclude ?? []),
     ],
-    rewrites: {
-      [`${shell}/:rest*`]: ":rest*",
-      ...Object.fromEntries(
-        sorted.map(({ slug, dir }) => [`${dir}/${docsDir}/:rest*`, `${slug}/:rest*`]),
-      ),
-    },
-    markdown: { config: relativeLinks(toUrl) },
+    // a function, not `:rest*` patterns: plugins reading `rewrites` (vitepress-plugin-llms) don't
+    // all parse those patterns like VitePress does
+    rewrites: (id: string) => rewrite(id) ?? id,
     vite: {
-      plugins:
-        options.restart === false
-          ? []
-          : [
-              restartOnPageChanges(
-                [join(root, shell), ...sorted.map(({ dir }) => join(root, dir, docsDir))],
-                typeof options.restart === "object" ? options.restart : {},
-              ),
-            ],
+      plugins: [
+        // before llmstxt, which reads the markdown source
+        relativeLinks(toUrl),
+        options.restart !== false &&
+          restartOnPageChanges(
+            [join(root, shell), ...sorted.map(({ dir }) => join(root, dir, docsDir))],
+            typeof options.restart === "object" ? options.restart : {},
+          ),
+        options.llms !== false && llmstxt(options.llms ?? {}),
+      ].filter((plugin) => plugin !== false),
     },
     themeConfig: {
       nav: [
