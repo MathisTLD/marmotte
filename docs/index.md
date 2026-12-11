@@ -14,11 +14,13 @@ hero:
     - theme: brand
       text: Get Started
       link: /guide/
-    - theme: alt
-      text: API Reference
-      link: /packages/vite/api/
 
 features:
+  - title: "📖 Documentation"
+    details: "Docs next to the code, for people and agents: one VitePress site for a monorepo, relative links that work on disk and on the site, API reference from TypeDoc."
+    link: /packages/docs/
+    linkText: Docs conventions and setup
+
   - title: "📦 Library building"
     details: "One-liner Vite config for ESM libraries: automatic entry discovery, TypeScript declarations, source maps, and node externals."
     link: /packages/vite/lib
@@ -28,11 +30,6 @@ features:
     details: "Pre-wired Vue 3, unplugin-vue-components, Vuetify, and vue-router. Works for both UI libraries and full applications."
     link: /packages/vite-ui/
     linkText: Build a Vue app
-
-  - title: "📖 Documentation"
-    details: "VitePress dev server embedded in your Vite dev server. API reference auto-generated from JSDoc via TypeDoc."
-    link: /packages/vite/docs
-    linkText: Set up docs
 
   - title: "🧪 Testing utilities"
     details: "Vitest helpers for temporary directories with automatic cleanup via beforeAll/afterAll hooks."

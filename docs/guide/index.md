@@ -6,6 +6,18 @@ title: Getting Started
 
 Marmotte is a developer toolbox: project tooling, docs and agent setups. For TypeScript projects, it provides composable [Vite](https://vitejs.dev) plugins that handle the boring parts of project setup — bundling, type declarations, documentation, and testing — so you can focus on your actual code.
 
+## Documentation
+
+The most complete part of marmotte today is how it handles docs: **docs next to the code, written once, read by people and agents alike**.
+
+- **[Docs conventions](../../packages/docs/docs/conventions.md)**: rules any repository can follow: where pages live, how they link, how code is referenced instead of copied, which pages stay internal. Each rule says whether it is enforced, done by the tooling, or a convention.
+- **[`@mrmt/docs`](../../packages/docs/docs/index.md)**: the tooling that applies them. One VitePress site for a whole monorepo (npm, pnpm and uv packages), pages read in place from each package's `docs/` folder, relative `.md` links that work on disk and on the site, a nav and a sidebar per package, with near-zero config.
+- **[API reference](../../packages/unplugin-typedoc/docs/index.md)** generated from TypeDoc, only where it pays off.
+
+```sh
+npm install --save-dev @mrmt/docs vitepress
+```
+
 ## Installation
 
 Marmotte is a set of packages. Install only what you need:
@@ -71,6 +83,8 @@ When the `Docs` plugin is active it writes two kinds of files into `docs/`:
 
 ## Next steps
 
+- [Docs conventions →](../../packages/docs/docs/conventions.md)
+- [One docs site for a monorepo →](../../packages/docs/docs/index.md)
 - [Scaffold a project with the CLI →](../../packages/cli/docs/index.md)
 - [Build a TypeScript library →](../../packages/vite/docs/lib.md)
 - [Build a Vue app or library →](../../packages/vite-ui/docs/index.md)
