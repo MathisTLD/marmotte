@@ -2,7 +2,7 @@
   "name": "@mrmt/vitest",
   "version": "0.6.1",
   "description": "Vitest helpers (temporary directories) for marmotte",
-  "license": "ISC",
+  "license": "MIT",
   "author": "MathisTLD",
   "repository": {
     "type": "git",

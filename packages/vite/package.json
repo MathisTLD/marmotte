@@ -2,7 +2,7 @@
   "name": "@mrmt/vite",
   "version": "0.6.1",
   "description": "Composable Vite plugins for TypeScript libraries: bundling, types, docs",
-  "license": "ISC",
+  "license": "MIT",
   "author": "MathisTLD",
   "repository": {
     "type": "git",

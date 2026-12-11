@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/MathisTLD/marmotte/issues"
   },
-  "license": "ISC",
+  "license": "MIT",
   "author": "MathisTLD",
   "repository": {
     "type": "git",

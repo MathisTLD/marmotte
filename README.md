@@ -132,4 +132,8 @@ it("writes a file", () => {
 
 ## License
 
-ISC
+The code is [MIT](./LICENSE).
+
+## Trademark
+
+The name "marmotte" and any logo are not covered by the MIT license. A fork or derived product should use a different name.

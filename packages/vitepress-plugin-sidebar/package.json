@@ -2,7 +2,7 @@
   "name": "@mrmt/vitepress-plugin-sidebar",
   "version": "0.6.1",
   "description": "VitePress sidebar generated from the docs directory tree (wraps vitepress-sidebar)",
-  "license": "ISC",
+  "license": "MIT",
   "author": "MathisTLD",
   "repository": {
     "type": "git",
