@@ -51,7 +51,8 @@ See [Documentation](./documentation/index.md) for how the site reads these files
 ## Packing and releasing
 
 - `pnpm pack`, `vp pm pack` and `vp pm publish` rewrite `workspace:^` to real ranges (`^0.6.1`) in the tarballs. Never use `npm pack` / `npm publish`.
-- Releases use changesets, each package versioned on its own: `vp run version` then `vp run release`. Untested end to end: check that `changeset publish` finds pnpm before the first real release.
+- Releases use changesets, each package versioned on its own. Add a changeset (`vp exec changeset`) with your change; the `Release` workflow ([`release.yml`](../../.github/workflows/release.yml)) then keeps a "chore: release" PR open on `main` (`vp run version`), and merging it publishes the bumped packages (`vp run release`).
+- Publishing from CI uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no token, provenance attached): every published package trusts `release.yml`. Set it up once per package, from outside the repo (npm refuses to run in it) with a 2FA `npm login`: `npm trust github <pkg> --repo MathisTLD/marmotte --file release.yml --allow-publish --yes`. The package must already exist on npm, so a **new package** is published once by hand first (`vp pm publish --access public` in its folder), then trusted. The repo must allow GitHub Actions to create pull requests (Settings → Actions → General).
 - Scaffold tests pack every publishable package (not the private root or `@mrmt/utils`) and install all the tarballs together: see [Testing](./testing.md).
 
 ## Type-checking

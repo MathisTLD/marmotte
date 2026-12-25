@@ -1,0 +1,40 @@
+name: Release
+
+# With pending changesets: opens (or updates) a "Version Packages" PR.
+# Once that PR is merged: publishes the bumped packages to npm.
+# npm auth is trusted publishing (OIDC, no token): each package must trust this file
+# (`npm trust github <pkg> --repo MathisTLD/marmotte --file release.yml --allow-publish`), see docs/dev/build-system.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write # version commit and release tags
+  pull-requests: write # the "Version Packages" PR
+  id-token: write # npm trusted publishing and provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # installs vp, Node, pnpm (from devEngines) and the dependencies
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: "24"
+          cache: true
+
+      - uses: changesets/action@v1
+        with:
+          version: vp run version
+          publish: vp run release
+          commit: "chore: release"
+          title: "chore: release"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
