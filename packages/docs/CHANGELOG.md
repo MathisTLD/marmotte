@@ -1,5 +1,11 @@
 # @mrmt/docs
 
+## 0.7.1
+
+### Patch Changes
+
+- 16fba67: Export `WorkspaceProvider`, `DocsPackage`, `ResolvedPackage` and the `hasMarkdown`, `firstPage` and `posix` helpers, so custom providers can be written and typed. Leave out the Packages nav dropdown and sidebar group when no package has docs.
+
 ## 0.7.0
 
 ### Minor Changes
