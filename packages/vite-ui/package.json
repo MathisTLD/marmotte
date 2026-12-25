@@ -1,6 +1,6 @@
 {
   "name": "@mrmt/vite-ui",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Vite plugins for Vue + Vuetify libraries and apps",
   "license": "MIT",
   "author": "MathisTLD",

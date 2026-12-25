@@ -1,6 +1,6 @@
 {
   "name": "@mrmt/tsconfig",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Shared tsconfig bases for marmotte projects",
   "license": "MIT",
   "author": "MathisTLD",

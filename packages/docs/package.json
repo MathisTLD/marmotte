@@ -1,6 +1,6 @@
 {
   "name": "@mrmt/docs",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Docs next to code: one VitePress site for a monorepo, and the conventions it enforces",
   "license": "MIT",
   "author": "MathisTLD",
