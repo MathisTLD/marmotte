@@ -51,7 +51,7 @@ See [Documentation](./documentation/index.md) for how the site reads these files
 ## Packing and releasing
 
 - `pnpm pack`, `vp pm pack` and `vp pm publish` rewrite `workspace:^` to real ranges (`^0.6.1`) in the tarballs. Never use `npm pack` / `npm publish`.
-- Releases use changesets with a fixed (lockstep) group: `vp run version` then `vp run release`. Untested end to end: check that `changeset publish` finds pnpm before the first real release.
+- Releases use changesets, each package versioned on its own: `vp run version` then `vp run release`. Untested end to end: check that `changeset publish` finds pnpm before the first real release.
 - Scaffold tests pack every publishable package (not the private root or `@mrmt/utils`) and install all the tarballs together: see [Testing](./testing.md).
 
 ## Type-checking
