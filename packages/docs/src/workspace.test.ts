@@ -143,4 +143,18 @@ describe("workspaceDocs", () => {
       "/packages/python-lib/",
     ]);
   });
+
+  test("leaves out the Packages nav and sidebar group when no package has docs", async () => {
+    await write("empty/pnpm-workspace.yaml", "packages:\n  - packages/*\n");
+    await write("empty/package.json", JSON.stringify({ name: "root", private: true }));
+    await write("empty/docs/index.md");
+    await write(
+      "empty/packages/c/package.json",
+      JSON.stringify({ name: "@x/c", version: "1.0.0" }),
+    );
+    const config = await workspaceDocs({ root: join(tmp.path, "empty") });
+
+    expect(config.themeConfig.nav).toEqual([]);
+    expect(config.themeConfig.sidebar["/"]?.items.map((i) => i.text)).not.toContain("Packages");
+  });
 });

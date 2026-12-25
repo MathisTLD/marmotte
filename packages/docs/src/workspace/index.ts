@@ -17,6 +17,10 @@ import type { DocsPackage, WorkspaceProvider } from "./providers/index.js";
 import { posix } from "./providers/index.js";
 import { indexTitle } from "./title.js";
 
+// for custom providers
+export type { DocsPackage, ResolvedPackage, WorkspaceProvider } from "./providers/index.js";
+export { firstPage, hasMarkdown, posix } from "./providers/index.js";
+
 export interface WorkspaceDocsOptions {
   /** Monorepo root. Defaults to the workspace root found from `process.cwd()`. */
   root?: string;
@@ -168,7 +172,8 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
     link,
   }));
   // the shell sidebar lists the packages too, so they are reachable without the nav dropdown
-  sidebar["/"]?.items.push({ text: navText, collapsed: false, items: packageItems });
+  if (packageItems.length)
+    sidebar["/"]?.items.push({ text: navText, collapsed: false, items: packageItems });
 
   return {
     srcDir: posix(relative(join(root, shell), root)) || ".",
@@ -198,12 +203,7 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
       ].filter((plugin) => plugin !== false),
     },
     themeConfig: {
-      nav: [
-        {
-          text: navText,
-          items: packageItems,
-        },
-      ],
+      nav: packageItems.length ? [{ text: navText, items: packageItems }] : [],
       sidebar,
     },
   } satisfies UserConfig;
