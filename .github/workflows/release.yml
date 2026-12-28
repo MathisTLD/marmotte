@@ -32,8 +32,10 @@ jobs:
       - name: Version
         id: version
         run: |
+          # `changeset version` fails when there is nothing to release
+          ls .changeset/*.md 2>/dev/null | grep -qv README.md || { echo "No changesets"; exit 0; }
           vp run version
-          git diff --quiet && echo "No changesets" || echo "bumped=true" >> "$GITHUB_OUTPUT"
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
 
       # publish before pushing: if it fails, nothing is pushed and the next run retries
       # (changeset publish skips the versions already on npm)
