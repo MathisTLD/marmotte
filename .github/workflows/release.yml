@@ -1,7 +1,7 @@
 name: Release
 
-# With pending changesets: opens (or updates) a "Version Packages" PR.
-# Once that PR is merged: publishes the bumped packages to npm.
+# With pending changesets: bumps the versions, publishes them to npm, then pushes the
+# "chore: release" commit and the tags. No changesets: nothing to do.
 # npm auth is trusted publishing (OIDC, no token): each package must trust this file
 # (`npm trust github <pkg> --repo MathisTLD/marmotte --file release.yml --allow-publish`), see docs/dev/build-system.md.
 
@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: write # version commit and release tags
-  pull-requests: write # the "Version Packages" PR
   id-token: write # npm trusted publishing and provenance
 
 concurrency:
@@ -30,11 +29,20 @@ jobs:
           node-version: "24"
           cache: true
 
-      - uses: changesets/action@v1
-        with:
-          version: vp run version
-          publish: vp run release
-          commit: "chore: release"
-          title: "chore: release"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Version
+        id: version
+        run: |
+          vp run version
+          git diff --quiet && echo "No changesets" || echo "bumped=true" >> "$GITHUB_OUTPUT"
+
+      # publish before pushing: if it fails, nothing is pushed and the next run retries
+      # (changeset publish skips the versions already on npm)
+      - name: Publish
+        if: steps.version.outputs.bumped
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -m "chore: release"
+          vp run release
+          # ponytail: fails if main moved during the run; rerun the workflow then
+          git push --follow-tags
