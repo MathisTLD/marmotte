@@ -58,3 +58,4 @@ export function firstPage(docs: string): string {
 
 export { nodeProvider } from "./node.js";
 export { uvProvider } from "./uv.js";
+export { dirProvider } from "./dir.js";

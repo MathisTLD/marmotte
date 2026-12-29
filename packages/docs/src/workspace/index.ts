@@ -2,7 +2,7 @@
 // (`packages/<pkg>/docs/**`) and one site aggregates them. Pages are read in place (no copy),
 // served under `/<package dir>/`. Discovers npm, pnpm and uv (Python) packages.
 import { readdirSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import {
   generateSidebar,
   restartOnPageChanges,
@@ -19,7 +19,7 @@ import { indexTitle } from "./title.js";
 
 // for custom providers
 export type { DocsPackage, ResolvedPackage, WorkspaceProvider } from "./providers/index.js";
-export { firstPage, hasMarkdown, posix } from "./providers/index.js";
+export { dirProvider, firstPage, hasMarkdown, posix } from "./providers/index.js";
 
 export interface WorkspaceDocsOptions {
   /** Monorepo root. Defaults to the workspace root found from `process.cwd()`. */
@@ -69,12 +69,17 @@ function excludes(root: string, shell: string, packageDirs: string[], docsDir: s
       out.add(entry.isDirectory() ? `${path}/**` : path);
     }
   };
-  const groups = new Set(packageDirs.map((dir) => dirname(dir)).filter((dir) => dir !== "."));
-  // root: keep the shell and the folders holding packages
-  excludeEntries("", (name) => name === shell || groups.has(name));
-  for (const group of groups) {
-    // packages folder: keep package folders only
-    excludeEntries(group, (name) => packageDirs.includes(`${group}/${name}`));
+  // folders holding packages, at any depth (`packages`, `infra/services`, and `infra` above it)
+  const ancestors = new Set([""]);
+  for (const dir of packageDirs)
+    for (let i = dir.indexOf("/"); i !== -1; i = dir.indexOf("/", i + 1))
+      ancestors.add(dir.slice(0, i));
+  for (const dir of ancestors) {
+    // keep the shell (at the root), the folders holding packages and the package folders
+    excludeEntries(dir, (name) => {
+      const path = dir ? `${dir}/${name}` : name;
+      return path === shell || ancestors.has(path) || packageDirs.includes(path);
+    });
   }
   // inside each package: keep the docs folder only
   for (const dir of packageDirs) excludeEntries(dir, (name) => name === docsDir);
@@ -124,6 +129,13 @@ export async function workspaceDocs(options: WorkspaceDocsOptions = {}) {
       seen.add(pkg.dir);
       uniqueDocsPackages.push(pkg);
     }
+  }
+  const slugs = new Map<string, string>();
+  for (const { slug, dir } of uniqueDocsPackages) {
+    const other = slugs.get(slug);
+    if (other)
+      throw new Error(`workspaceDocs: "${other}" and "${dir}" are both served at /${slug}/`);
+    slugs.set(slug, dir);
   }
 
   const sorted = uniqueDocsPackages.sort((a, b) => {

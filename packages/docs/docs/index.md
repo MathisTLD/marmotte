@@ -27,13 +27,27 @@ export default defineConfig({
 });
 ```
 
-- Packages are discovered from the workspace definition by _providers_: `nodeProvider` (npm and pnpm workspaces, through [`@manypkg/get-packages`](https://github.com/Thinkmanager/manypkg)) and `uvProvider` (`[tool.uv.workspace]` members of a `pyproject.toml`). Both run by default; pass `providers` to choose. A custom provider (for example one that serves `services/<name>/docs/`) implements `WorkspaceProvider` (`discoverAll` and `findDocs`, returning `slug: dir` and `link: /${dir}/${page}`); the package exports that type with `DocsPackage`, `ResolvedPackage` and the `hasMarkdown`, `firstPage` and `posix` helpers. Every package with markdown in its `docs/` folder is served at `/<package directory>/` (`/packages/vite/` for `packages/vite`), and the shell folder (`docs/` by default) at `/`.
+- Packages are discovered from the workspace definition by _providers_: `nodeProvider` (npm and pnpm workspaces, through [`@manypkg/get-packages`](https://github.com/Thinkmanager/manypkg)) and `uvProvider` (`[tool.uv.workspace]` members of a `pyproject.toml`). Both run by default; pass `providers` to choose. A custom provider implements `WorkspaceProvider` (`discoverAll` and `findDocs`, returning `slug: dir` and `link: /${dir}/${page}`); the package exports that type with `DocsPackage`, `ResolvedPackage` and the `hasMarkdown`, `firstPage` and `posix` helpers. Every package with markdown in its `docs/` folder is served at `/<package directory>/` (`/packages/vite/` for `packages/vite`), and the shell folder (`docs/` by default) at `/`.
 - Pages are **read in place**: nothing is copied, so the files stay where agents and contributors look for them.
 - **Relative `.md` links work on disk and on the site**, including across packages (`../../vite/docs/lib.md`): they are resolved from the real source file and mapped to site paths before VitePress (and any other plugin) reads the page.
 - It adds a **Packages** nav dropdown and one sidebar per package. A package is labelled with the title of its `index.md` (front matter `title`, else the first `#` heading, else the directory name) and listed alphabetically; `sections` overrides the label and the `order` (lowest first, `0` when unset, like the sidebar), so you only set what you want to change.
 - It generates the `srcExclude` that keeps READMEs, changelogs and sources out of the site.
 - **Agents get the docs as markdown**: the site publishes [`/llms.txt`](https://llmstxt.org) (an index of the pages), `/llms-full.txt` (every page in one file) and a `.md` copy of each page (`/packages/vite/lib.md`), through [vitepress-plugin-llms](https://github.com/okineadev/vitepress-plugin-llms). Links in them point to the other markdown copies. Inside the repository, agents read the `docs/` folders directly; these files are for agents that only have the deployed site.
 - In the dev server, VitePress restarts (debounced) when pages are added or removed or when a title changes, so the sidebars stay current ([details](../../vitepress-plugin-sidebar/docs/index.md#dev-server)).
+
+### Folders that aren't packages
+
+`dirProvider(dir)` makes every immediate subdirectory of `dir` a unit, for repositories whose docs live next to things that aren't workspace packages, such as `services/<name>/` or `examples/<name>/`:
+
+```ts
+import { dirProvider, workspaceDocs } from "@mrmt/docs";
+
+export default defineConfig({
+  extends: await workspaceDocs({ providers: [dirProvider("services")] }),
+});
+```
+
+`services/api/docs/` is then served at `/services/api/`, and the other files of every unit (configs, READMEs, nested checkouts) are left out of the site. `dir` is relative to the root (`services`, `infra/services`) or absolute, and must be inside the root: VitePress serves one source folder. A missing folder has no units, so the site still builds. Dot-directories and `node_modules` are skipped. Combine it with the other providers (`[nodeProvider, dirProvider("services")]`); two units served at the same path are an error.
 
 To get this config scaffolded, use [`Docs({ workspace: true })`](../../vite/docs/docs.md#monorepo-mode) from `@mrmt/vite`.
 
